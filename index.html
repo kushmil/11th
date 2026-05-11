@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class 11th Student Information Record - BN Jha College</title>
+    <style>
+        /* All bold and strict Black & White theme */
+        * {
+            font-weight: bold !important;
+            color: #000;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #fff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        /* Print Controls Panel */
+        .print-controls {
+            background-color: #fff;
+            border: 2px solid #000;
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 5px 5px 0px #000;
+            width: 80%;
+            max-width: 600px;
+        }
+        .print-controls h2 { margin-top: 0; text-transform: uppercase; border-bottom: 2px solid #000; padding-bottom: 5px; }
+        .control-row { margin: 15px 0; font-size: 12pt; display: flex; justify-content: space-between; align-items: center; }
+        .print-controls input[type="number"] { width: 60px; padding: 5px; font-size: 12pt; border: 2px solid #000; text-align: center; }
+        .btn { background-color: #000; color: #fff !important; padding: 10px 20px; border: 2px solid #000; cursor: pointer; font-size: 11pt; text-transform: uppercase; }
+        .btn:hover { background-color: #fff; color: #000 !important; }
+        .btn-outline { background-color: #fff; color: #000 !important; border: 2px solid #000; padding: 10px 20px; cursor: pointer; font-size: 11pt; text-transform: uppercase; }
+        .btn-outline:hover { background-color: #000; color: #fff !important; }
+
+        /* A4 Page Styling */
+        .a4-page {
+            width: 210mm;
+            height: 297mm;
+            background-color: white;
+            padding: 12mm;
+            box-sizing: border-box;
+            border: 2px solid #000;
+            position: relative;
+            font-size: 11pt;
+            margin-bottom: 20px;
+        }
+        .serial-box {
+            position: absolute;
+            top: 10mm;
+            right: 12mm;
+            font-size: 12pt;
+            border: 1px solid #000;
+            padding: 4px 10px;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #000;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            margin-top: 15px;
+        }
+        .college-name {
+            font-size: 23pt;
+            margin: 0;
+            text-transform: uppercase;
+        }
+        .sub-header {
+            font-size: 13pt;
+            margin: 5px 0;
+        }
+        .form-title-bg {
+            text-align: center;
+            padding: 6px;
+            border: 2px solid #000;
+            margin-bottom: 15px;
+            font-size: 14pt;
+            text-transform: uppercase;
+        }
+        .section-title {
+            background-color: #000;
+            color: #fff !important;
+            padding: 5px 10px;
+            font-size: 11pt;
+            margin-top: 12px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+        .row {
+            display: flex;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        .label {
+            min-width: 140px;
+        }
+        .input-line {
+            flex-grow: 1;
+            border-bottom: 2px dotted #000;
+            height: 18px;
+        }
+        .char-box {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #000;
+            margin-right: 3px;
+            text-align: center;
+            line-height: 18px;
+        }
+        .photo-box {
+            width: 35mm;
+            height: 45mm;
+            border: 2px dashed #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 10pt;
+            flex-shrink: 0;
+            margin-left: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        table, th, td {
+            border: 2px solid #000;
+        }
+        th, td {
+            padding: 8px;
+            text-align: center;
+            font-size: 10pt;
+        }
+        .footer-sig {
+            margin-top: 35px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .sig-box {
+            text-align: center;
+            width: 200px;
+            font-size: 11pt;
+        }
+        .important-note {
+            margin-top: 20px;
+            padding: 10px;
+            border: 2px dashed #000;
+            font-size: 10.5pt;
+        }
+
+        /* Print Settings */
+        @media print {
+            body { background: none; padding: 0; margin: 0; }
+            .no-print { display: none !important; }
+            .a4-page { box-shadow: none; border: none; margin: 0; page-break-after: always; }
+            .a4-page:last-child { page-break-after: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print print-controls">
+        <h2>Print Management</h2>
+        <div class="control-row">
+            <span>अगला फॉर्म नंबर: <span id="displayCounter" style="font-size: 14pt; border-bottom: 2px solid #000;">1</span></span>
+            <button class="btn-outline" onclick="openSettings()">प्रिंट सेटिंग (नंबर बदलें)</button>
+        </div>
+        <div class="control-row" style="justify-content: center; gap: 15px;">
+            <label>कॉपी की संख्या: <input type="number" id="printCopies" value="1" min="1"></label>
+            <button class="btn" onclick="generateAndPrint()">प्रिंट करें</button>
+        </div>
+    </div>
+
+    <div id="printArea" style="width: 100%; display: flex; flex-direction: column; align-items: center;"></div>
+
+    <div id="templateForm" style="display: none;">
+        <div class="a4-page">
+            <div class="serial-box">Form No: <span class="serial-number-text">X</span></div>
+            
+            <div class="header">
+                <h1 class="college-name">पं० बी. एन. झा मेमोरियल इंटर कॉलेज</h1>
+                <p class="sub-header">देवघर, झारखण्ड - 814112</p>
+                <p style="margin: 0;">(झारखण्ड अधिविद्य परिषद्, राँची से सम्बद्ध)</p>
+            </div>
+
+            <div class="form-title-bg">छात्र सूचना रिकॉर्ड (सत्र: 2026-2028)</div>
+
+            <div class="section-title">1. व्यक्तिगत विवरण (Personal Details)</div>
+            
+            <div style="display: flex; justify-content: space-between;">
+                <div style="flex-grow: 1;">
+                    <div class="row">
+                        <span class="label">PEN NO:</span>
+                        <div>
+                            <span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <span class="label">छात्र/छात्रा का नाम:</span>
+                        <span class="input-line"></span>
+                    </div>
+
+                    <div class="row">
+                        <span class="label">पिता का नाम:</span>
+                        <span class="input-line"></span>
+                    </div>
+
+                    <div class="row">
+                        <span class="label">माता का नाम:</span>
+                        <span class="input-line"></span>
+                    </div>
+                </div>
+                
+                <div class="photo-box">
+                    PASSPORT SIZE<br>PHOTOGRAPH
+                </div>
+            </div>
+
+            <div class="row">
+                <span class="label" style="min-width: 100px;">जन्म तिथि:</span>
+                <span class="input-line" style="flex-grow: 0; width: 140px;"></span>
+                <span class="label" style="min-width: 60px; margin-left: 20px;">लिंग:</span>
+                <span class="input-line"></span>
+                <span class="label" style="min-width: 60px; margin-left: 20px;">कोटि:</span>
+                <span class="input-line"></span>
+            </div>
+
+            <div class="row">
+                <span class="label">आधार नंबर:</span>
+                <span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span>&nbsp;
+                <span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span>&nbsp;
+                <span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span>
+            </div>
+
+            <div class="section-title">2. विवरण (Details)</div>
+            <div class="row">
+                <span class="label">संकाय (Stream):</span>
+                <span style="border: 2px solid #000; padding: 3px 12px; margin-right: 15px;">SCIENCE</span>
+                <span style="border: 2px solid #000; padding: 3px 12px; margin-right: 15px;">ARTS</span>
+                <span style="border: 2px solid #000; padding: 3px 12px;">COMMERCE</span>
+            </div>
+            <div class="row">
+                <span class="label">ऐच्छिक विषय (Subjects):</span>
+                <span class="input-line"></span>
+            </div>
+
+            <div class="section-title">3. शैक्षणिक विवरण (Academic Records - 10th)</div>
+            <table>
+                <tr>
+                    <th>बोर्ड का नाम</th>
+                    <th>विद्यालय का नाम</th>
+                    <th>उत्तीर्ण वर्ष</th>
+                    <th>कुल प्राप्तांक</th>
+                    <th>प्रतिशत (%)</th>
+                </tr>
+                <tr style="height: 40px;">
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+            </table>
+
+            <div class="section-title">4. संपर्क विवरण (Contact Details)</div>
+            <div class="row">
+                <span class="label">स्थायी पता:</span>
+                <span class="input-line"></span>
+            </div>
+            <div class="row">
+                <span class="label">मोबाइल नंबर:</span>
+                <span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span><span class="char-box"></span>
+            </div>
+
+            <div class="important-note">
+                आवश्यक सूचना (REQUIRED DOCUMENTS): फॉर्म के साथ PEN NO, CLC / TC या MIGRATION CERTIFICATE संलग्न करना अनिवार्य है।
+            </div>
+
+            <div style="margin-top: 20px; font-size: 10.5pt; line-height: 1.5;">
+                घोषणा: मैं यह प्रमाणित करता/करती हूँ कि ऊपर दी गई सभी जानकारी सत्य है। यदि कोई जानकारी गलत पाई जाती है तो मेरा नामांकन रद्द किया जा सकता है।
+            </div>
+
+            <div class="footer-sig">
+                <div class="sig-box">
+                    <br><br>..........................................<br>पानेवाले का हस्ताक्षर
+                </div>
+                <div class="sig-box">
+                    <br><br>..........................................<br>छात्र/छात्रा के हस्ताक्षर
+                </div>
+                <div class="sig-box">
+                    <br><br>..........................................<br>प्राचार्य के हस्ताक्षर
+                </div>
+            </div>
+
+            <div style="text-align: center; font-size: 9pt; margin-top: 25px; border-top: 2px dashed #000; padding-top: 10px;">
+                FOR OFFICE USE ONLY &nbsp; | &nbsp; REGISTRATION NO: ____________________ &nbsp; | &nbsp; DATE: ____________________
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize on page load
+        document.addEventListener("DOMContentLoaded", () => {
+            updateCounterDisplay();
+            showPreview(); // Show one copy as preview
+        });
+
+        // Get counter from LocalStorage
+        function getCounter() {
+            return parseInt(localStorage.getItem('bnJhaFormCounter')) || 1;
+        }
+
+        // Set counter to LocalStorage
+        function setCounter(val) {
+            localStorage.setItem('bnJhaFormCounter', val);
+            updateCounterDisplay();
+        }
+
+        // Update the display text in UI
+        function updateCounterDisplay() {
+            document.getElementById('displayCounter').innerText = getCounter();
+        }
+
+        // Settings Button - Manually change the form number
+        function openSettings() {
+            let current = getCounter();
+            let newVal = prompt("अगला फॉर्म नंबर सेट करें:", current);
+            if (newVal !== null && newVal.trim() !== "" && !isNaN(newVal) && parseInt(newVal) > 0) {
+                setCounter(parseInt(newVal));
+                showPreview(); // Update preview with new number
+            }
+        }
+
+        // Show a single preview on screen
+        function showPreview() {
+            let printArea = document.getElementById('printArea');
+            printArea.innerHTML = ''; // Clear area
+            
+            let template = document.getElementById('templateForm').querySelector('.a4-page');
+            let clone = template.cloneNode(true);
+            
+            // Set current number just for preview
+            clone.querySelector('.serial-number-text').innerText = getCounter();
+            
+            printArea.appendChild(clone);
+        }
+
+        // Generate N copies and Trigger Print
+        function generateAndPrint() {
+            let copies = parseInt(document.getElementById('printCopies').value);
+            if (isNaN(copies) || copies < 1) {
+                alert("कृपया कॉपी की सही संख्या दर्ज करें (कम से कम 1)।");
+                return;
+            }
+
+            let currentNum = getCounter();
+            let template = document.getElementById('templateForm').querySelector('.a4-page');
+            let printArea = document.getElementById('printArea');
+
+            // Clear the preview area to prepare for actual print pages
+            printArea.innerHTML = ''; 
+
+            // Create multiple pages
+            for (let i = 0; i < copies; i++) {
+                let clone = template.cloneNode(true);
+                
+                // Inject the specific Form Number for this page
+                clone.querySelector('.serial-number-text').innerText = (currentNum + i);
+                
+                printArea.appendChild(clone);
+            }
+
+            // Small delay to ensure DOM is updated before print window opens
+            setTimeout(() => {
+                window.print();
+                
+                // Once print dialog is closed, update the counter for the next time
+                let nextNum = currentNum + copies;
+                setCounter(nextNum);
+                
+                // Reset to single preview
+                showPreview(); 
+            }, 300);
+        }
+    </script>
+</body>
+</html>
